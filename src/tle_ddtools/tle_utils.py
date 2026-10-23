@@ -9,6 +9,9 @@ def savedataz(data, filename='tle*.npz'):
     Save TLE data (output of tle_parser.tlds_to_taz) to a taz file.
 
     """
+    if data is None:
+        print("No data to save.")
+        return
     from numpy import savez, floor
     epoch_list = []
     for tle in data.values():

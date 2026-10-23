@@ -6,7 +6,7 @@ from .tle_utils import dt_to_mjd
 from datetime import datetime
 
 
-def make_tle_filename(tle_name):
+def make_tle_filename(tle_name, format):
     """
     Create a TLE filename from the TLE name.
     """
@@ -17,10 +17,11 @@ def make_tle_filename(tle_name):
     tle_name = tle_name.replace(',', '').replace('.', '')
     tle_name = tle_name.replace('?', '').replace('!', '')
     tle_name = tle_name.replace('&', 'and')
-    return f"{tle_name}.tle"
+    return f"{tle_name}.{format}"
 
 
-def updatetle_web(group='*', base_path='./tle', base_url='https://celestrak.org/NORAD/elements/', archived=None):
+def updatetle_web(group='*', base_path='./tle', base_url='https://celestrak.org/NORAD/elements/',
+                  format='csv', archived=None):
     """
     This pulls all of the TLE files from Celestrack and writes them to the base_path, then parses them and returns the data as a dict.
     If archived is provided, it will be used as the epoch for archiving the TLEs in the output data.  If archived is None, it will use the current time.
@@ -40,6 +41,11 @@ def updatetle_web(group='*', base_path='./tle', base_url='https://celestrak.org/
         archived = dt_to_mjd(datetime.now())
     if group == '*':
         group = ''
+    if format in ['csv', 'tle']:
+        fmtstr = 'TLE Data' if format == 'tle' else 'CSV Data'
+    else:
+        print("USE CORRECT FORMAT")
+        return
     master_file = requests.get(base_url)
     soup = BeautifulSoup(master_file.text, 'html.parser')
     found_files = []
@@ -51,10 +57,10 @@ def updatetle_web(group='*', base_path='./tle', base_url='https://celestrak.org/
             continue
         if "debris" in td.text.lower() or "cesium" in td.text.lower():
             continue
-        if ttype == 'TLE Data' and group in td.text:
+        if ttype == fmtstr and group in td.text:
             actual_href = this_href.get('href')
             groupname = actual_href.split('=')[1].split('&')[0]
-            tlefilename = path.join(base_path, make_tle_filename(groupname))
+            tlefilename = path.join(base_path, make_tle_filename(groupname, format))
             tle_url = path.join(base_url, actual_href)
             print(f"{td.text} - {tlefilename}:  {tle_url}")
             try:
@@ -65,7 +71,7 @@ def updatetle_web(group='*', base_path='./tle', base_url='https://celestrak.org/
             found_files.append(tlefilename)
             with open(tlefilename, 'w') as f:
                 f.write(tle_file.text)
-    return tle_parser.tlds_to_taz(tle_parser.read_tle_files(archived=archived, tle_files=found_files, base_path=base_path))
+    return tle_parser.tlds_to_taz(tle_parser.read_tle_files(archived=archived, tle_files=found_files, base_path=base_path, format=format))
 
 
 def updatetle_dir(base_path='./tle', archived=None):

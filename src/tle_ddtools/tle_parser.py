@@ -114,7 +114,7 @@ def EarthSatellite_from_tld(tld):
     return esat
 
 
-def read_tle_files(archived='now', tle_files='*.tle', base_path='./tle'):
+def read_tle_files(archived='now', tle_files='*.tle', base_path='./tle', format='tle'):
     """
     Generate a tle dict (tld) from standard TLE files from e.g. Celestrak
 
@@ -126,11 +126,13 @@ def read_tle_files(archived='now', tle_files='*.tle', base_path='./tle'):
         glob str or list of filenames
     base_path : str
         base path for glob str (not applied if list)
-
+    format : str, optional
+        The format of the TLE files ('tle' or 'csv', default: 'tle').
 
     """
     from glob import glob
-    from skyfield.api import load as skyfield_load
+    if format == 'tle':
+        from skyfield.api import load as skyfield_load
     if archived == 'now':
         from datetime import datetime
         archived = datetime.now()
@@ -138,7 +140,10 @@ def read_tle_files(archived='now', tle_files='*.tle', base_path='./tle'):
         tle_files = glob(join(base_path, tle_files))
     sats = {}
     for f in tle_files:
-        this_data = skyfield_load.tle_file(f)
+        if format == 'tle':
+            this_data = skyfield_load.tle_file(f)
+        elif format == 'csv':
+            raise ValueError("CSV format not implemented")
         for this_sat in this_data:
             # key = f"{this_sat.model.satnum}:{this_sat.model.intldesg}"
             key = int(this_sat.model.satnum)  # Use satnum as key (NORAD catalog ID)
