@@ -8,19 +8,19 @@ from datetime import timedelta
 from astropy.time import Time
 from astropy.coordinates import SkyCoord, EarthLocation
 import astropy.units as u
-from numpy import array
+from numpy import argmax, array
 from argparse import Namespace
 
 
-MIN_TRACK_POINTS = 7  # Raw tracks shorter than this are too short to be of interest
+MIN_TRACK_POINTS = 5  # Raw tracks shorter than this are too short to be of interest
 
 
 def main(start,
          duration_min,
+         ra,
+         dec,
          satname=None,
          tle_file='tle/active.csv',
-         ra=None,
-         dec=None,
          frequency_MHz=None,
          bandwidth_MHz=20.0,
          az_limit_deg=[-360, 360],
@@ -31,7 +31,6 @@ def main(start,
          contains='DTC',
          time_resolution_sec=2,
          beamwidth_deg=10.0,
-         observatory="HCRO",
          verbose=False,
          number_of_rows_to_show=10,
          row_cadence_sec=60.0,
@@ -44,7 +43,7 @@ def main(start,
     duration_min : float
         Duration in minutes
     satname : str or None
-        If str, only include satellites whose name matches this regex ('*' means all)
+        If str, only include satellites whose name matches this regex (None means no filter on name)
     tle_file : str
         Name of tle file to use
     ra : str or float as recognized by SOPP
@@ -90,8 +89,6 @@ def main(start,
 
     """
     tracks = {}
-    if satname == '*':
-        satname = None
 
     # Observation Window
     duration = timedelta(minutes=duration_min)
@@ -195,6 +192,7 @@ def main(start,
         sat.time = Time(sat.time, format='datetime')
         sat.az = array(sat.az) * u.deg
         sat.el = array(sat.el) * u.deg
+        sat.imax = argmax(sat.el)
         sat.distance = array(sat.distance) * u.m
         sky = SkyCoord(alt=sat.el, az=sat.az, obstime=sat.time, frame='altaz', location=location)
         sat.ra = sky.gcrs.ra
