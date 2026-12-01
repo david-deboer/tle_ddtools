@@ -37,6 +37,7 @@ elif args.archived is not None:
 else:
     raise ValueError("Either --ident or --archived must be provided. --ident is deprecated, so please use --archived with 'now'.  THIS SCRIPT IS A MESS")
 
+
 if args.base_url.startswith('http'):
     print(f"Updating TLEs for group {args.group} from {args.base_url} to {args.base_path}")
     data = utle.updatetle_web(group=args.group, base_path=args.base_path, base_url=args.base_url, archived=archived_epoch)
