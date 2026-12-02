@@ -17,8 +17,8 @@ MIN_TRACK_POINTS = 5  # Raw tracks shorter than this are too short to be of inte
 
 def main(start,
          duration_min,
-         ra,
-         dec,
+         ra=12,
+         dec=40,
          satname=None,
          tle_file='tle/active.csv',
          frequency_MHz=None,
@@ -124,6 +124,11 @@ def main(start,
         .load_satellites(tle_file=tle_file)
     )
     # Only add the filters that were actually requested
+    # if ra is not None and dec is not None:
+    #     builder.set_observation_target(
+    #         declination=dec,
+    #         right_ascension=ra
+    #     )
     if frequency_MHz is not None:
         builder.add_filter(filter_frequency(FrequencyRange(bandwidth=bandwidth_MHz, frequency=frequency_MHz)))
     if satname:
