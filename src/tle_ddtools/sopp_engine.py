@@ -169,7 +169,8 @@ def main(start,
             starlinks['checked'] += 1
         if len(window.azimuth) < MIN_TRACK_POINTS:
             continue
-        sat = Namespace(az=[], el=[], time=[], distance=[])
+        srcname = window.satellite.name.replace(' ','').replace('[', '').replace(']', '').replace('-', '')
+        sat = Namespace(source=f"{srcname}{i}", az=[], el=[], time=[], distance=[])
         table_data = []
 
         # Get portions of track within az/el limits
