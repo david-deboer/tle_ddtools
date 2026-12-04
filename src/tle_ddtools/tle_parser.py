@@ -37,6 +37,8 @@
 #     no_kozai    - mean motion (radians/minute)
 #     nodeo       - right ascension of ascending node (radians)
 
+import csv
+
 from . import TAZ_S, TAZ_E, FIELDS
 from .tle_utils import mjd_to_dt, epoch_to_tuple, mjd_to_dt, get_times
 from sgp4.api import Satrec, WGS72
@@ -131,8 +133,6 @@ def read_tle_files(archived='now', tle_files='*.tle', base_path='./tle', format=
 
     """
     from glob import glob
-    if format == 'tle':
-        from skyfield.api import load as skyfield_load
     if archived == 'now':
         from datetime import datetime
         archived = datetime.now()
@@ -141,9 +141,12 @@ def read_tle_files(archived='now', tle_files='*.tle', base_path='./tle', format=
     sats = {}
     for f in tle_files:
         if format == 'tle':
-            this_data = skyfield_load.tle_file(f)
+            this_data = load.tle_file(f)
         elif format == 'csv':
-            raise ValueError("CSV format not implemented")
+            with open(f) as csvfile:
+                data = list(csv.DictReader(csvfile))
+            ts = load.timescale()
+            this_data = [EarthSatellite.from_omm(ts, fields) for fields in data]
         for this_sat in this_data:
             # key = f"{this_sat.model.satnum}:{this_sat.model.intldesg}"
             key = int(this_sat.model.satnum)  # Use satnum as key (NORAD catalog ID)
